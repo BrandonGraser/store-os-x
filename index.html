@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Store OS X</title>
+<title>Illumitati Shop</title><link rel="icon" href="favicon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px "Lucida Grande",Arial,sans-serif;background:#bbb}
 main{position:fixed;inset:0;overflow:auto;background:url(creek.png) center/cover}
@@ -55,7 +55,7 @@ button:disabled{opacity:.6;cursor:default}
 #pay:disabled{background:#eee;color:#555;opacity:1}
 </style><link rel="stylesheet" href="window.css">
 <main>
-<section><header>Store — Mozilla Firefox</header>
+<section><header>Illumitati Shop</header>
 <aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
 <article></article><footer><div id="lines" hidden></div><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
@@ -247,4 +247,5 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
