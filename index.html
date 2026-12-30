@@ -65,7 +65,7 @@ button:disabled{opacity:.6;cursor:default}
 <main>
 <section><header>Store — Mozilla Firefox</header>
 <aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
-<article></article><footer><div id="lines" hidden></div><div class="summary"><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
+<article></article><footer><div id="lines" hidden></div><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
 <script>
 const items=Array.from({length:9},(_,i)=>['Product '+String(i+1).padStart(2,'0'),25])
@@ -90,12 +90,12 @@ function update(){
  const [name,price]=items[i]
  total+=price*n
  count+=n
- lines.innerHTML+='<div class="row">'+picture(i)+'<span>'+name+' · '+key.slice(1)+'</span><button aria-label="Decrease '+name+'" data-key="'+key+'">−</button>'+n+'<button aria-label="Increase '+name+'" data-key="'+key+'">+</button> $'+price*n+'</div>'
+ lines.innerHTML+='<div class="row">'+picture(i)+'<span><b>'+name+'</b><small>$'+price.toFixed(2)+' each</small></span><button aria-label="Decrease '+name+'" data-key="'+key+'">−</button>'+n+'<button aria-label="Increase '+name+'" data-key="'+key+'">+</button> $'+(price*n).toFixed(2)+'</div>'
  }
  if(!count)lines.innerHTML='<p>Your cart is empty.</p>'
  document.querySelector('#bag').textContent='Cart ('+count+')'
  toggle.textContent=lines.hidden?'View cart ('+count+')':'Hide cart'
- document.querySelector('#total').textContent='Subtotal $'+total
+ document.querySelector('#total').textContent='Subtotal $'+total.toFixed(2)
  const amount=document.querySelector('#amount')
  if(amount)amount.textContent='$'+total.toFixed(2)
  const review=location.hash=='#review'
@@ -136,29 +136,46 @@ const fields=[
  ['Street address','address-line1'],['Apartment, suite, etc. (optional)','address-line2'],
  ['City','address-level2'],['State / region (optional)','address-level1'],['Postal code','postal-code']
 ]
-let shipping
+let shipping, draft={}
 function showCheckout(){
- content.innerHTML='<div class="checkout"><h2>Checkout</h2><h3>Contact</h3><form></form></div>'
+ content.innerHTML='<div class="checkout"><h2>Checkout</h2><p class="hint">* Required fields</p><form id="delivery" novalidate></form></div>'
  const form=content.querySelector('form')
  fields.forEach(([label,key],i)=>{
-  if(i===2)form.insertAdjacentHTML('beforeend','<h3 class="wide">Shipping address</h3>')
+  if(i===1)form.insertAdjacentHTML('beforeend','<h3 class="wide">Shipping address</h3>')
   const row=document.createElement('label')
-  if(i<5||i===7)row.className='wide'
-  row.textContent=label
+  if(i===0||i===3||i===4||i===5)row.className='wide'
+  row.textContent=label+(i===4||i===6?'':' *')
   const input=document.createElement('input')
   input.name=key
   input.autocomplete=key
   input.type=i===0?'email':'text'
   input.required=i!==4&&i!==6
   if(input.required&&i)input.pattern='.*\\S.*'
-  input.value=shipping?.[key]||''
-  row.append(input)
+  input.value=draft[key]||''
+  const error=document.createElement('span')
+  error.className='error'
+  error.id='error-'+key
+  input.setAttribute('aria-describedby',error.id)
+  input.onblur=()=>{if(input.value)validate(input)}
+  row.append(input,error)
   form.append(row)
  })
- form.insertAdjacentHTML('beforeend','<div class="wide"><button class="blue">Review order</button><a class="btn" href="#shop">Keep shopping</a></div>')
+ function validate(input){
+  const valid=input.validity.valid
+  input.setAttribute('aria-invalid',String(!valid))
+  input.nextElementSibling.textContent=valid?'':input.type==='email'?'Enter a valid email address.':'Enter your '+fields.find(f=>f[1]===input.name)[0].toLowerCase()+'.'
+  return valid
+ }
+ form.oninput=e=>{
+  draft=Object.fromEntries(new FormData(form))
+  if(e.target.getAttribute('aria-invalid')==='true')validate(e.target)
+ }
+ form.insertAdjacentHTML('beforeend','<button type="submit" hidden>Review order</button>')
  form.onsubmit=e=>{
   e.preventDefault()
-  shipping=Object.fromEntries(new FormData(form))
+  const invalid=[...form.querySelectorAll('input')].filter(input=>!validate(input))
+  if(invalid.length){invalid[0].focus();return}
+  shipping=draft=Object.fromEntries(new FormData(form))
   location.hash='review'
  }
 }
@@ -177,6 +194,7 @@ function render(){
  document.querySelector('footer').prepend(lines)
  lines.hidden=page!='cart'
  toggle.hidden=page=='checkout'||page=='review'
+ document.querySelector('#backShop').hidden=!toggle.hidden
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
@@ -196,18 +214,19 @@ function render(){
    <div class="side">
     <div class="order">
      <h2>Order summary</h2>
-     <div class="cost"><span>Shipping &amp; tax</span><span>Pending</span></div>
+     <div class="cost"><span>Shipping &amp; tax</span><span>Not calculated</span></div>
      <div class="cost"><strong>Subtotal</strong><strong id="amount" aria-live="polite"></strong></div>
+     <p class="notice">You can review your order, but payments are unavailable.</p>
     </div>
     <div class="payment">
-     <h2>Payment</h2>
+     <h2>Payment <small>Unavailable</small></h2>
      <fieldset disabled>
       <legend>Credit or debit card</legend>
       <label class="wide">Card number<input placeholder="••••  ••••  ••••  ••••"></label>
       <label>Expiration<input placeholder="MM / YY"></label>
       <label>Security code<input placeholder="CVC"></label>
      </fieldset>
-     <small>Card payments are unavailable. You can still review your order.</small>
+     
     </div>
    </div>`)
   content.append(layout)
@@ -215,6 +234,7 @@ function render(){
   lines.hidden=false
  }
  content.scrollTop=0
+ if(toggle.hidden){const title=content.querySelector("h2");title.tabIndex=-1;title.focus({preventScroll:true})}
  update()
 }
 const bar=document.querySelector('header')
@@ -234,33 +254,4 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
-
-
-
-+price+'.00</small></span></a>'+controls(i)+'</div>').join('')+'</div>'
- }
- content.scrollTop=0
- update()
-}
-const bar=document.querySelector('header')
-bar.onpointerdown=e=>{
- if(e.target!==bar)return
- bar.setPointerCapture(e.pointerId)
- const x=e.clientX-win.offsetLeft,y=e.clientY-win.offsetTop
- bar.onpointermove=m=>{
- win.style.margin='0'
- win.style.left=Math.max(innerWidth*.06,Math.min(innerWidth*.94-win.offsetWidth,m.clientX-x))+'px'
- win.style.top=Math.max(innerHeight*.09,Math.min(innerHeight*.91-win.offsetHeight,m.clientY-y))+'px'
- }
- bar.onlostpointercapture=()=>bar.onpointermove=null
-}
-onresize=()=>win.removeAttribute('style')
-onhashchange=render
-onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
-render()
-</script></html>
-
-
-
-
 

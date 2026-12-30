@@ -64,3 +64,28 @@ article{padding:clamp(14px,2vw,30px);background:#edf0f4;box-shadow:inset 0 3px 6
  .order .row{flex-wrap:wrap}
  .order .row .pic{width:32px}
 }
+.purchase .checkout h2{margin-bottom:4px}
+.checkout .hint{color:#525f71;font-size:13px;margin-bottom:12px}
+.checkout form{gap:14px}
+.checkout form h3{margin:6px 0 0;padding-top:14px;border-top:1px solid #d6dde5}
+.checkout input{padding:10px;min-width:0}
+.checkout input[aria-invalid=true]{border-color:#b32725;background:#fff9f8}
+.error{color:#a61c17;font-size:13px;font-weight:400}
+.error:empty{display:none}
+.notice{background:#fff6dd;border:1px solid #ead39d;color:#674819;border-radius:6px;font-size:13px;line-height:1.45;padding:10px;margin:14px 0 0}
+.payment h2 small{float:right;font-size:13px;font-weight:400}
+.order .row button{width:36px;height:36px}
+.row span small{display:block;margin-top:3px;color:#526175}
+#backShop{color:#123f6f;font-weight:bold;padding:8px 0}
+.purchase h2:focus{outline:none}
+#pay{min-height:40px}
+@media(max-width:600px){
+ .checkout form label{grid-column:1/-1}
+ .checkout form{gap:10px}
+ .order .row button{width:38px;height:38px}
+ .order .row span{min-width:72px}
+ .summary #total{font-size:12px}
+ .summary #pay{min-height:42px}
+ #backShop{font-size:12px}
+}
+@media(max-width:365px){#backShop{display:none}}
