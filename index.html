@@ -12,8 +12,8 @@ nav a{font:bold 16px Arial;color:white;text-shadow:0 2px 3px black,0 0 5px black
 nav img{display:block;width:clamp(54px,8vw,100px);height:clamp(54px,8vw,100px);object-fit:contain;margin:auto auto 5px;filter:drop-shadow(1px 3px 3px #0006)}
 nav a:hover{background:#145ebb99;border-radius:5px}
 section{position:absolute;inset:13% 0;margin:auto;width:min(74%,880px);background:white;border:1px solid #444;border-radius:11px;overflow:hidden;box-shadow:0 15px 32px #0009;display:flex;flex-direction:column}
-section[hidden],#boot[hidden]{display:none}
-header,footer,#boot{background:repeating-linear-gradient(#fff 0 2px,#e7e7e7 2px 4px);text-align:center}
+section[hidden],[hidden]{display:none}
+header,footer{background:repeating-linear-gradient(#fff 0 2px,#e7e7e7 2px 4px);text-align:center}
 header{padding:7px;position:relative;cursor:move;touch-action:none}
 header a{position:absolute;left:11px;display:flex;gap:6px}
 i{width:15px;height:15px;border-radius:50%;background:radial-gradient(at 50% 20%,white,#ff493c 40%,#ac1515);border:1px solid #0004}
@@ -30,59 +30,118 @@ article{overflow:auto;padding:3%;flex:1;text-align:center}
 footer{border-top:1px solid #aaa;padding:4px;font-size:12px}
 .row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ccc;padding:10px 0}
 .row .pic{width:16%;margin:0}.row span{flex:1}
-#boot{position:absolute;inset:0;display:grid;place-content:center;font:clamp(24px,4vw,56px) Georgia;box-shadow:inset 0 0 120px #0006}
-progress{width:100%;height:22px}
+
+
 @media(max-width:650px){main{background-position:68% center}nav{left:8%;top:46%}section{width:85%}.grid{grid-template-columns:1fr 1fr;gap:16px 6px}body{font-size:13px}aside{gap:4px}aside a,button{padding:5px 8px}header{text-align:right;padding-right:20px}.row{gap:3px}}
+
+section{width:min(79%,995px);inset:11% 0}
+article{padding:14px 3%}
+.grid{gap:16px}
+.pic{max-width:clamp(65px,calc(39vh - 145px),210px)}
+.detail{max-width:min(34vh,320px)}
+.grid a{display:block;margin-bottom:7px}
+.grid button,.grid select{font-size:13px;padding:4px 10px}
+footer{flex:none;font-size:14px;padding:0}
+.summary{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:6px}
+#lines{max-height:29vh;overflow:auto;background:white;padding:0 4%}
+.row .pic{width:48px}
+#pay{font-weight:bold;padding:7px 20px}
+button:disabled{opacity:.6;cursor:default}
+@media(max-width:650px){
+ section{width:85%}
+ .grid{gap:17px 5px}
+ .grid button,.grid select{padding:5px 7px}
+ .summary{padding:8px 5px;font-size:12px}
+ #pay{padding:7px 9px}
+ .row .pic{display:none}
+ footer{font-size:12px}
+}
 </style>
 <main>
-<nav><a href="#shop"><img src="firefox_png.webp" alt="">store</a><a href="#cart"><img src="folder.png" alt="">my cart</a></nav>
+<nav><a href="#shop"><img src="firefox_png.webp" alt="">store</a></nav>
 <section hidden><header><a href="#home" aria-label="Close"><i></i><i></i><i></i></a>Store — Mozilla Firefox</header>
-<aside><a href="#shop">← Store</a><span></span><a href="#cart" id="bag"></a></aside>
-<article></article><footer>Done</footer></section>
-<a id="boot" href="#home" hidden>✤<br>Store OS X<progress max="100"></progress></a>
+<aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
+<article></article><footer><div id="lines" hidden></div><div class="summary"><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
 <script>
 const items=[['Star Tee',42],['Studio 2003',95],['Racing Bag',68],['Wrap Shades',36],['Cross Denim',84],['Star Chain',48]]
-const win=document.querySelector('section'),content=document.querySelector('article'),bootScreen=document.querySelector('#boot')
+const win=document.querySelector('section'),content=document.querySelector('article')
 let cart=JSON.parse(localStorage.storeCart||'{}')
 function picture(i,cls=''){
  return '<div class="pic '+cls+'" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></div>'
 }
-function change(key,amount){
- cart[key]=(cart[key]||0)+amount
+
+const lines=document.querySelector('#lines'),pay=document.querySelector('#pay'),toggle=document.querySelector('#toggle')
+const sizes=i=>i===0?['S','M','L','XL']:i===4?['28','30','32','34']:['One size']
+function controls(i){
+ const options=sizes(i)
+ return (options.length>1?'<select aria-label="Size for '+items[i][0]+'">'+options.map(s=>'<option>'+s+'</option>').join('')+'</select> ':'')+'<button class="blue" data-add="'+i+'">Add</button>'
+}
+function update(){
+ let total=0,count=0
+ lines.innerHTML=''
+ for(const [key,n] of Object.entries(cart)){
+ const i=Number(key[0])
+ if(!items[i]||!sizes(i).includes(key.slice(1))||!Number.isSafeInteger(n)||n<1)continue
+ const [name,price]=items[i]
+ total+=price*n
+ count+=n
+ lines.innerHTML+='<div class="row">'+picture(i)+'<span>'+name+' · '+key.slice(1)+'</span><button aria-label="Decrease '+name+'" data-key="'+key+'">−</button>'+n+'<button aria-label="Increase '+name+'" data-key="'+key+'">+</button> $'+price*n+'</div>'
+ }
+ if(!count)lines.innerHTML='<p>Your cart is empty.</p>'
+ document.querySelector('#bag').textContent='Cart ('+count+')'
+ toggle.textContent=lines.hidden?'View cart ('+count+')':'Hide cart'
+ document.querySelector('#total').textContent='Total $'+total
+ pay.disabled=!count
+ pay.textContent=location.hash=='#checkout'?'Place demo order':'Checkout'
+ if(!count&&location.hash=='#checkout')location.hash='shop'
+}
+function change(key,n){
+ cart[key]=(cart[key]||0)+n
  if(!cart[key])delete cart[key]
  localStorage.storeCart=JSON.stringify(cart)
- if(location.hash=='#cart')render()
- else location.hash='cart'
+ update()
+}
+lines.onclick=e=>{
+ const key=e.target.dataset.key
+ if(key)change(key,e.target.textContent=='+'?1:-1)
+}
+content.onclick=e=>{
+ const b=e.target,i=b.dataset.add
+ if(i===undefined)return
+ change(i+(b.parentElement.querySelector('select')?.value||'One size'),1)
+ b.textContent='Added ✓'
+ clearTimeout(b.timer)
+ b.timer=setTimeout(()=>b.textContent='Add',900)
+}
+toggle.onclick=document.querySelector('#bag').onclick=()=>{
+ lines.hidden=!lines.hidden
+ update()
+}
+pay.onclick=()=>{
+ if(location.hash!='#checkout'){location.hash='checkout';return}
+ cart={}
+ localStorage.storeCart='{}'
+ location.hash='complete'
 }
 function render(){
- const page=location.hash.slice(1)||'home'
- bootScreen.hidden=true
+ const page=location.hash.slice(1)||'shop'
  win.hidden=page=='home'
- document.querySelector('aside span').textContent='https://store.local/'+page
- document.querySelector('#bag').textContent='Cart ('+Object.values(cart).reduce((a,b)=>a+b,0)+')'
- let html=''
+ lines.hidden=!['cart','checkout'].includes(page)
+ document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-5]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
- const sizes=i===0?['S','M','L','XL']:i===4?['28','30','32','34']:['One size']
- html=picture(i,'detail')+'<h2>'+name+'</h2><p>$'+price+'.00 USD</p><select aria-label="Size">'+sizes.map(s=>'<option>'+s+'</option>').join('')+'</select> <button class="blue" onclick="change('+i+'+this.previousElementSibling.value,1)">Add to cart</button>'
- }else if(page=='cart'||page=='checkout'){
- let total=0
- html='<h2>'+(page=='cart'?'Your Cart':'Demo Checkout')+'</h2>'
- for(const [key,n] of Object.entries(cart)){
- const [name,price]=items[key[0]]
- total+=price*n
- html+='<div class="row">'+picture(key[0])+'<span>'+name+' · '+key.slice(1)+'</span><button data-key="'+key+'">−</button>'+n+'<button data-key="'+key+'">+</button> $'+price*n+'</div>'
- }
- html+=total?'<h3>Total $'+total+'.00 USD</h3>'+(page=='cart'?'<a class="btn blue" href="#checkout">Checkout</a>':'<p>No payment or shipment will be made.</p><button onclick="finish()">Place demo order</button>'):'<p>Your cart is empty.</p><a class="btn" href="#shop">Shop now</a>'
+ content.innerHTML=picture(i,'detail')+'<h2>'+name+' · $'+price+'</h2><div>'+controls(i)+'</div><p><a class="btn" href="#shop">← Continue shopping</a></p>'
+ }else if(page=='checkout'){
+ content.innerHTML='<h2>Review your order</h2><p>Demo checkout only. No payment or shipment will be made.</p><a class="btn" href="#shop">Continue shopping</a>'
+ }else if(page=='complete'){
+ content.innerHTML='<h2>Demo order complete</h2><a class="btn" href="#shop">Back to store</a>'
  }else{
- html='<div class="grid">'+items.map(([name,price],i)=>'<a href="#item'+i+'">'+picture(i)+name+'<br>$'+price+'.00</a>').join('')+'</div>'
+ content.innerHTML='<div class="grid">'+items.map(([name,price],i)=>'<div><a href="#item'+i+'">'+picture(i)+name+' · $'+price+'</a>'+controls(i)+'</div>').join('')+'</div>'
  }
- content.innerHTML=html
  content.scrollTop=0
- content.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>change(b.dataset.key,b.textContent=='+'?1:-1))
+ update()
 }
-function finish(){cart={};localStorage.storeCart='{}';render();content.innerHTML='<h2>Demo order complete</h2><a href="#shop" class="btn">Back to store</a>'}
 const bar=document.querySelector('header')
 bar.onpointerdown=e=>{
  if(e.target!==bar)return
@@ -97,11 +156,6 @@ bar.onpointerdown=e=>{
 }
 onresize=()=>win.removeAttribute('style')
 onhashchange=render
-onkeydown=e=>{if(e.key=='Escape')location.hash='home'}
+onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
-if(!location.hash){
- bootScreen.hidden=false
- let p=document.querySelector('progress')
- let timer=setInterval(()=>{p.value+=5;if(p.value>=100){clearInterval(timer);bootScreen.hidden=true}},60)
-}
 </script></html>
