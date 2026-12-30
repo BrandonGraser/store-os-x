@@ -64,10 +64,8 @@ const items=Array.from({length:9},(_,i)=>['Product '+String(i+1).padStart(2,'0')
 const win=document.querySelector('section'),content=document.querySelector('article')
 let cart=JSON.parse(localStorage.placeholderCart||'{}')
 function picture(i,cls=''){
- return '<div class="pic '+cls+'" aria-hidden="true"><svg viewBox="0 0 112 98"><rect x="7" y="6" width="98" height="86" rx="3" fill="#fff" stroke="#a1acb8"/><path fill="#72b8f5" d="M13 12h86v65H13z"/><path fill="#bce4ff" d="M13 42h86v35H13z"/><circle cx="76" cy="31" r="11" fill="#ffea89"/><path fill="#508bac" d="M13 63L42 30l29 35 15-17 13 14v15H13z"/><path fill="#fff" d="M30 44l12-14 13 16-9-4-6 4-3-5z"/><path fill="#83b83e" d="M13 59Q38 50 99 72v5H13z"/><path fill="#539835" d="M34 77Q70 57 99 58v19z"/></svg></div>'
+ return `<div aria-hidden="true" class="pic frame ${cls}" style="--crop:${i%3*50}% ${Math.floor(i/3)*50}%"><span>IMG_000${i+1}</span></div>`
 }
-
-const lines=document.querySelector('#lines'),pay=document.querySelector('#pay'),toggle=document.querySelector('#toggle')
 const sizes=()=>['One size']
 function controls(i){
  const options=sizes(i)
@@ -253,6 +251,7 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
 
 

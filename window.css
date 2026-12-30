@@ -103,3 +103,21 @@ aside a[aria-current]{background:linear-gradient(#b9dcff,#eff9ff);border-color:#
 .heroArt:hover svg{transform:rotate(0deg) scale(1.06)}
 .shelf .pic{height:176px}
 .heroText .btn{white-space:nowrap}
+
+/* Studio contact sheet */
+.retail,.info,.grid{color:#101114}
+.hero,.grid>div,.productPanel{border-radius:3px;border-color:#96989b}
+.hero{background:linear-gradient(90deg,#f3f6fc77,transparent 43%),url(studio.png) center/cover}
+.heroText b{font:600 13px "Courier New",monospace;letter-spacing:1px;color:#14171b}
+.heroText h1{font:normal 76px/1 Georgia,serif;letter-spacing:-5px;margin:6px 0 0}
+.heroText p{font:18px "Courier New",monospace;margin:12px 0 26px}
+.shelfTitle h2{font:normal 30px Georgia,serif;letter-spacing:-1.3px}
+.shelf{gap:12px}
+.frame:before{content:"";position:absolute;inset:-2px;background:url(frames.png) var(--crop)/300% 300%;transition:transform .28s}
+.frame{overflow:hidden}
+.frame span{position:absolute;left:9px;bottom:8px;font:11px "Courier New",monospace;color:white;background:#101114be;padding:3px 5px}
+.grid a:hover .frame:before{transform:scale(1.055)}
+.row .frame span{display:none}
+.row .frame{flex:none}
+.grid .caption small{font-family:"Courier New",monospace;color:#36393e}
+article{background:#e6e7e9}
