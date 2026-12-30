@@ -57,17 +57,44 @@ button:disabled{opacity:.6;cursor:default}
 <main>
 <section><header>Illumitati Shop</header>
 <aside><a href="#home">Home</a><a href="#shop">Shop All</a><span></span><button id="bag"></button></aside>
-<article></article><footer><div id="lines" hidden></div><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
+<article></article>
+<dialog aria-labelledby="cartTitle" id="drawer">
+ <div class="drawerHead"><h2 id="cartTitle">Your cart</h2><button aria-label="Close cart" id="dismiss">×</button></div>
+ <div id="lines"></div>
+ <div class="drawerFoot">
+  <div>Subtotal<strong aria-live="polite" id="cartSum"></strong></div>
+  <button class="blue" id="goPay">Checkout</button>
+  <button id="keep">Continue shopping</button>
+ </div>
+</dialog>
+<footer><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
 <script src="product.js"></script><script>
 const items=Array.from({length:9},(_,i)=>['Product '+String(i+1).padStart(2,'0'),25])
 const win=document.querySelector('section'),content=document.querySelector('article')
 let cart=JSON.parse(localStorage.placeholderCart||'{}')
 function picture(i,cls=''){
- return '<div class="pic '+cls+'" aria-hidden="true"><svg viewBox="0 0 112 98"><rect x="7" y="6" width="98" height="86" rx="3" fill="#fff" stroke="#a1acb8"/><path fill="#72b8f5" d="M13 12h86v65H13z"/><path fill="#bce4ff" d="M13 42h86v35H13z"/><circle cx="76" cy="31" r="11" fill="#ffea89"/><path fill="#508bac" d="M13 63L42 30l29 35 15-17 13 14v15H13z"/><path fill="#fff" d="M30 44l12-14 13 16-9-4-6 4-3-5z"/><path fill="#83b83e" d="M13 59Q38 50 99 72v5H13z"/><path fill="#539835" d="M34 77Q70 57 99 58v19z"/></svg></div>'
+ return '<div class="pic '+cls+'" aria-hidden="true"><img src="placeholder.png" alt=""></div>'
 }
 
 const lines=document.querySelector('#lines'),pay=document.querySelector('#pay'),toggle=document.querySelector('#toggle')
+const drawer=document.querySelector('#drawer'),goPay=document.querySelector('#goPay')
+document.querySelector('#dismiss').onclick=document.querySelector('#keep').onclick=()=>drawer.close()
+drawer.onclick=e=>{
+ const r=drawer.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close()
+}
+goPay.onclick=()=>{drawer.close();location.hash='checkout'}
+function positionCart(){
+ const r=win.getBoundingClientRect()
+ drawer.style.right=Math.max(0,innerWidth-r.right)+'px'
+ drawer.style.top=Math.max(0,r.top+document.querySelector('aside').offsetTop+document.querySelector('aside').offsetHeight)+'px'
+ drawer.style.height=Math.min(innerHeight,r.bottom)-parseFloat(drawer.style.top)+'px'
+}
+function openCart(){
+ positionCart()
+ drawer.showModal()
+}
 const sizes=()=>['One size']
 function controls(i){
  const options=sizes(i)
@@ -82,11 +109,16 @@ function update(){
  const [name,price]=items[i]
  total+=price*n
  count+=n
- lines.innerHTML+='<div class="row">'+picture(i)+'<span><b>'+name+'</b><small>$'+price.toFixed(2)+' each</small></span><button aria-label="Decrease '+name+'" data-key="'+key+'">−</button>'+n+'<button aria-label="Increase '+name+'" data-key="'+key+'">+</button> $'+(price*n).toFixed(2)+'</div>'
+ lines.innerHTML+=`<div class="row">${picture(i)}<span><b>${name}</b><small>$${price.toFixed(2)} each</small></span>
+ <div class="qty"><button aria-label="Decrease ${name}" data-key="${key}">−</button>${n}<button aria-label="Increase ${name}" data-key="${key}">+</button></div>
+ <strong>$${(price*n).toFixed(2)}</strong>
+ <button class="remove" data-key="${key}" aria-label="Remove ${name}">Remove</button></div>`
  }
  if(!count)lines.innerHTML='<p>Your cart is empty.</p>'
  document.querySelector('#bag').textContent='Cart ('+count+')'
- toggle.textContent=lines.hidden?'View cart ('+count+')':'Hide cart'
+ toggle.textContent='View cart ('+count+')'
+ goPay.disabled=!count
+ document.querySelector('#cartSum').textContent='$'+total.toFixed(2)
  document.querySelector('#total').textContent='Subtotal $'+total.toFixed(2)
  const amount=document.querySelector('#amount')
  if(amount)amount.textContent='$'+total.toFixed(2)
@@ -103,7 +135,12 @@ function change(key,n){
 }
 lines.onclick=e=>{
  const key=e.target.dataset.key
- if(key)change(key,e.target.textContent=='+'?1:-1)
+ if(key){
+  const index=[...lines.querySelectorAll('button')].indexOf(e.target)
+  change(key,e.target.matches('.remove')?-cart[key]:e.target.textContent=='+'?1:-1)
+  const buttons=lines.querySelectorAll('button')
+  buttons[Math.min(index,buttons.length-1)]?.focus()
+ }
 }
 content.onclick=e=>{
  const b=e.target,i=b.dataset.add
@@ -119,8 +156,7 @@ toggle.onclick=document.querySelector('#bag').onclick=()=>{
   lines.scrollTop=0
   return
  }
- lines.hidden=!lines.hidden
- update()
+ openCart()
 }
 
 const fields=[
@@ -183,8 +219,8 @@ pay.onclick=()=>{
 function render(){
  const page=location.hash.slice(1)||'home'
  if(page=='review'&&!shipping){location.replace('#checkout');return}
- document.querySelector('footer').prepend(lines)
- lines.hidden=page!='cart'
+ if(drawer.open)drawer.close()
+ drawer.querySelector('.drawerHead').after(lines)
  toggle.hidden=page=='checkout'||page=='review'
  document.querySelector('#backShop').hidden=!toggle.hidden
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
@@ -232,6 +268,7 @@ function render(){
   lines.hidden=false
  }
  win.parentElement.scrollTo(0,0)
+ if(page==="cart")openCart()
  content.scrollTop=0
  if(toggle.hidden){const title=content.querySelector("h2");title.tabIndex=-1;title.focus({preventScroll:true})}
  update()
@@ -248,7 +285,7 @@ bar.onpointerdown=e=>{
  }
  bar.onlostpointercapture=()=>bar.onpointermove=null
 }
-onresize=()=>win.removeAttribute('style')
+onresize=()=>{win.removeAttribute('style');if(drawer.open)positionCart()}
 let transition
 onhashchange=()=>{
  transition?.cancel()
@@ -260,6 +297,6 @@ onhashchange=()=>{
   ],{duration:120,easing:'ease-out'})
  }
 }
-onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
+onkeydown=e=>{if(e.key=='Escape'&&!drawer.open){location.hash='shop';update()}}
 render()
 </script></html>
