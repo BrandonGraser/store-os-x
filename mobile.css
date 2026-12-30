@@ -111,3 +111,45 @@ aside em{font-style:normal}
  .checkout .hint{margin-top:0}
  .info .buy .blue{min-height:48px}
 }
+
+/* Aqua accents on the touch layout */
+@media(max-width:780px), (pointer:coarse) and (max-height:500px){
+ section{
+  --metal:linear-gradient(#fff9,#fff0 45%,#61708220),repeating-linear-gradient(#edf0f4 0 1px,#e2e6eb 1px 2px,#f4f6fa 2px 3px);
+  --aqua:linear-gradient(#e3f8ff,#9fdaff 44%,#67b6ff 49%,#b8efff);
+  --pearl:linear-gradient(white,#f9fafc 44%,#dce1e8 51%,#fff);
+ }
+ aside,.drawerHead,.drawerFoot,.summary{
+  background:var(--metal);text-shadow:0 1px white;
+  box-shadow:inset 0 1px #fff,0 1px 4px #182d4926
+ }
+ aside,.drawerHead{border-bottom:1px solid #a1aab5;z-index:2}
+ .brand{letter-spacing:-1.3px}
+ #bag b{background:#155697;color:white;text-shadow:none}
+ .heroArt .pic,.product .detail,.grid .pic{
+  border:1px solid #c2cad4;
+  box-shadow:inset 0 2px 5px #45597a16,0 1px 2px #31466a12;
+  background:linear-gradient(145deg,#fbfcff,#e2e7ee)
+ }
+ .pic img{mix-blend-mode:multiply;filter:brightness(1.08)}
+ .heroText b{
+  background:var(--metal);border:1px solid #aab3c0;
+  box-shadow:inset 0 1px white,0 1px 3px #152c4c19;
+  border-radius:5px;color:#283953;text-shadow:0 1px white
+ }
+ section .buy .blue,section .buy .blue:hover:not(:disabled),#goPay:not(:disabled),#pay:not(:disabled),.grid button.added:after{
+  border:1px solid #4389c9;background:var(--aqua);color:#072c53;
+  text-shadow:0 1px #fffb;box-shadow:inset 0 1px 3px white,0 2px 3px #1d5b9029;border-radius:25px
+ }
+ .heroText .buy .btn,.grid button:after,.step,.qty{
+  background:var(--pearl);border:1px solid #a7b0bd;border-radius:25px;
+  box-shadow:inset 0 1px white,0 1px 3px #14294424;color:#162738;text-shadow:0 1px white
+ }
+ .heroText .buy .btn:hover{background:var(--pearl);border-radius:25px}
+ .shelfTitle .btn,.product>.btn,#keep,.remove{color:#15528b}
+ .grid .caption small,.heroText p{font-family:"Courier New",monospace;color:#263950}
+ .grid .caption small{font-size:15px}
+ .summary,.drawerFoot{border-top:1px solid #acb6c0}
+ section button:active:not(:disabled){filter:brightness(.94)}
+}
+
