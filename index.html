@@ -56,7 +56,7 @@ button:disabled{opacity:.6;cursor:default}
 </style><link rel="stylesheet" href="window.css">
 <main>
 <section><header>Illumitati Shop</header>
-<aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
+<aside><a href="#home">Home</a><a href="#shop">Shop All</a><span></span><button id="bag"></button></aside>
 <article></article><footer><div id="lines" hidden></div><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
 <script src="product.js"></script><script>
@@ -181,14 +181,20 @@ pay.onclick=()=>{
  else location.hash='checkout'
 }
 function render(){
- const page=location.hash==='#home'?'shop':location.hash.slice(1)||'shop'
+ const page=location.hash.slice(1)||'home'
  if(page=='review'&&!shipping){location.replace('#checkout');return}
  document.querySelector('footer').prepend(lines)
  lines.hidden=page!='cart'
  toggle.hidden=page=='checkout'||page=='review'
  document.querySelector('#backShop').hidden=!toggle.hidden
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
- if(/^item[0-8]$/.test(page)){
+ for(const link of document.querySelectorAll('aside a')){
+  if(link.hash==='#'+page)link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ if(page==='home'){
+  showHome()
+ }else if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
  showProduct(i)
  }else if(page=='checkout'){
@@ -247,6 +253,7 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
 
 

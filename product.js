@@ -42,3 +42,34 @@ function showProduct(i){
  minus.onclick=()=>adjust(-1)
  plus.onclick=()=>adjust(1)
 }
+
+const featured=[0,1,2]
+let slide=0
+function showHome(){
+ const i=featured[slide]
+ const [name,price]=items[i]
+ const [type,description]=productDetails[i]
+ content.innerHTML=`
+ <div class="feature">
+  <a href="#item${i}" aria-label="View ${name}">${picture(i,'detail')}</a>
+  <div class="featureCopy">
+   <div class="kind">Featured product</div>
+   <div aria-live="polite">
+    <h1><a href="#item${i}">${name}</a></h1>
+    <div class="price">$${price.toFixed(2)} <small>USD</small></div>
+    <p>${type} · ${description}</p>
+   </div>
+   <a class="more" href="#item${i}">View product details →</a>
+   <div class="buy"><button class="blue" data-add="${i}">Add to cart</button><a class="btn" href="#shop">Shop All Products →</a></div>
+   <div class="slides"><button aria-label="Previous featured product">←</button>
+   <span>${slide+1} / ${featured.length}</span><button aria-label="Next featured product">→</button></div>
+  </div>
+ </div>`
+ content.querySelectorAll('.slides button').forEach((button,n)=>{
+  button.onclick=()=>{
+   slide=(slide+(n?1:-1)+featured.length)%featured.length
+   showHome()
+   content.querySelectorAll('.slides button')[n].focus({preventScroll:true})
+  }
+ })
+}

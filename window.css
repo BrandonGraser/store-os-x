@@ -83,3 +83,18 @@ article{padding:26px;background:#edf0f4;box-shadow:inset 0 3px 6px #0002;scrollb
 .info h3{margin:24px 0 8px;padding-top:17px;border-top:1px solid #d5dce3;font-size:16px}
 .info dl{display:grid;grid-template-columns:125px 1fr;gap:9px;margin-bottom:0}
 .info dd{margin:0}
+
+aside a[aria-current]{background:linear-gradient(#b9dcff,#eff9ff);border-color:#5884af;box-shadow:inset 0 2px 4px #335a8040}
+.feature{height:100%;display:grid;grid-template-columns:55% 45%;text-align:left;background:white;overflow:hidden;border:1px solid #b7c1cc;border-radius:12px;box-shadow:0 3px 8px #1e354421}
+.feature .detail{height:100%;width:100%;max-width:none;aspect-ratio:auto;border:none;border-right:1px solid #cad2db}
+.feature .detail svg{width:49%;max-width:none}
+.feature a:hover svg{transform:rotate(-3deg) scale(1.05)}
+.featureCopy{align-self:center;padding:46px;color:#17202b}
+.featureCopy .kind{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold;color:#275f98}
+.featureCopy h1{margin:14px 0 8px;font-size:46px;letter-spacing:-1.8px}
+.featureCopy p{font-size:17px;line-height:1.55;color:#394652;margin:22px 0 12px}
+.more{color:#185ca0;text-decoration:underline;text-underline-offset:3px}
+.featureCopy .buy{margin:32px 0;align-items:center;gap:12px}
+.featureCopy .btn{padding:11px 20px;border-radius:24px}
+.slides{display:flex;align-items:center;gap:16px;border-top:1px solid #d5dce3;padding-top:22px;color:#526175}
+.slides button{font-size:18px;padding:4px 12px}
