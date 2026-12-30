@@ -53,10 +53,10 @@ button:disabled{opacity:.6;cursor:default}
 .checkout button{float:right}
 .checkout small{display:block;color:#444;margin:10px 0}
 #pay:disabled{background:#eee;color:#555;opacity:1}
-</style><link rel="stylesheet" href="window.css">
+</style><link rel="stylesheet" href="window.css"><link rel="stylesheet" href="mobile.css">
 <main>
 <section><header>Illumitati Shop</header>
-<aside><a href="#home">Home</a><a href="#shop">Shop All</a><span></span><button id="bag"></button></aside>
+<aside><a href="#home"><em>Home</em><b class="brand">Illumitati</b></a><a href="#shop">Shop All</a><span></span><button id="bag"></button></aside>
 <article></article>
 <dialog aria-labelledby="cartTitle" id="drawer">
  <div class="drawerHead"><h2 id="cartTitle">Your cart</h2><button aria-label="Close cart" id="dismiss">×</button></div>
@@ -115,12 +115,16 @@ function update(){
  <button class="remove" data-key="${key}" aria-label="Remove ${name}">Remove</button></div>`
  }
  if(!count)lines.innerHTML='<p>Your cart is empty.</p>'
- document.querySelector('#bag').textContent='Cart ('+count+')'
+ const bag=document.querySelector('#bag')
+ bag.innerHTML='<em>Cart ('+count+')</em><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16l1 15H3z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>'+(count?'<b>'+count+'</b>':'')
+ bag.setAttribute('aria-label','Cart ('+count+')')
+ win.classList.toggle('hasCart',count>0)
  toggle.textContent='View cart ('+count+')'
  goPay.disabled=!count
  document.querySelector('#cartSum').textContent='$'+total.toFixed(2)
  document.querySelector('#total').textContent='Subtotal $'+total.toFixed(2)
  const amount=document.querySelector('#amount')
+ if(amount)document.querySelector('#itemCount').textContent=count+(count===1?' item':' items')
  if(amount)amount.textContent='$'+total.toFixed(2)
  const review=location.hash=='#review'
  pay.disabled=!count||review
@@ -146,13 +150,15 @@ content.onclick=e=>{
  const b=e.target,i=b.dataset.add
  if(i===undefined)return
  change(i+(b.parentElement.querySelector('select')?.value||'One size'),Number(content.querySelector('#units')?.value||1))
+ b.classList.add('added')
  b.textContent='Added ✓'
  clearTimeout(b.timer)
- b.timer=setTimeout(()=>b.textContent=b.closest('.buy')?'Add to cart':'Add',1100)
+ b.timer=setTimeout(()=>{b.classList.remove('added');b.textContent=b.closest('.buy')?'Add to cart':'Add'},1100)
 }
 toggle.onclick=document.querySelector('#bag').onclick=()=>{
  if(content.contains(lines)){
-  document.querySelector('.order').scrollIntoView({block:'nearest'})
+  document.querySelector('#showItems').setAttribute('aria-expanded','true')
+  document.querySelector('.order').scrollIntoView({block:'start'})
   lines.scrollTop=0
   return
  }
@@ -216,8 +222,13 @@ pay.onclick=()=>{
  if(location.hash=='#checkout')content.querySelector('form').requestSubmit()
  else location.hash='checkout'
 }
+const positions={}
+let previousPage
 function render(){
+ if(previousPage)positions[previousPage]=content.scrollTop
  const page=location.hash.slice(1)||'home'
+ win.dataset.page=page
+ previousPage=page
  if(page=='review'&&!shipping){location.replace('#checkout');return}
  if(drawer.open)drawer.close()
  drawer.querySelector('.drawerHead').after(lines)
@@ -247,7 +258,7 @@ function render(){
   layout.insertAdjacentHTML('beforeend',`
    <div class="side">
     <div class="order">
-     <h2>Order summary</h2>
+     <h2>Order summary</h2><button id="showItems" aria-controls="lines" aria-expanded="false">Order summary · <span id="itemCount"></span></button>
      <div class="cost"><span>Shipping &amp; tax</span><span>Not calculated</span></div>
      <div class="cost"><strong>Subtotal</strong><strong id="amount" aria-live="polite"></strong></div>
      <p class="notice">You can review your order, but payments are unavailable.</p>
@@ -264,12 +275,16 @@ function render(){
     </div>
    </div>`)
   content.append(layout)
-  layout.querySelector('.order h2').after(lines)
+  const disclosure=layout.querySelector('#showItems')
+  disclosure.after(lines)
+  disclosure.setAttribute('aria-expanded',String(page==='review'))
+  disclosure.onclick=()=>disclosure.setAttribute('aria-expanded',String(disclosure.getAttribute('aria-expanded')!=='true'))
   lines.hidden=false
  }
  win.parentElement.scrollTo(0,0)
  if(page==="cart")openCart()
- content.scrollTop=0
+ content.querySelectorAll('[data-add]').forEach(button=>button.setAttribute('aria-label','Add '+items[button.dataset.add][0]+' to cart'))
+ content.scrollTop=['shop','home'].includes(page)?positions[page]||0:0
  if(toggle.hidden){const title=content.querySelector("h2");title.tabIndex=-1;title.focus({preventScroll:true})}
  update()
 }
@@ -300,4 +315,3 @@ onhashchange=()=>{
 onkeydown=e=>{if(e.key=='Escape'&&!drawer.open){location.hash='shop';update()}}
 render()
 </script></html>
-
