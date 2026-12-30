@@ -59,7 +59,7 @@ button:disabled{opacity:.6;cursor:default}
 <aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
 <article></article><footer><div id="lines" hidden></div><div class="summary"><a id="backShop" href="#shop" hidden>← Shop</a><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
-<script>
+<script src="product.js"></script><script>
 const items=Array.from({length:9},(_,i)=>['Product '+String(i+1).padStart(2,'0'),25])
 const win=document.querySelector('section'),content=document.querySelector('article')
 let cart=JSON.parse(localStorage.placeholderCart||'{}')
@@ -108,10 +108,10 @@ lines.onclick=e=>{
 content.onclick=e=>{
  const b=e.target,i=b.dataset.add
  if(i===undefined)return
- change(i+(b.parentElement.querySelector('select')?.value||'One size'),1)
+ change(i+(b.parentElement.querySelector('select')?.value||'One size'),Number(content.querySelector('#units')?.value||1))
  b.textContent='Added ✓'
  clearTimeout(b.timer)
- b.timer=setTimeout(()=>b.textContent='Add',900)
+ b.timer=setTimeout(()=>b.textContent=b.closest('.buy')?'Add to cart':'Add',1100)
 }
 toggle.onclick=document.querySelector('#bag').onclick=()=>{
  if(content.contains(lines)){
@@ -190,7 +190,7 @@ function render(){
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
- content.innerHTML=picture(i,'detail')+'<h2>'+name+' · $'+price+'</h2><div>'+controls(i)+'</div><p><a class="btn" href="#shop">← Continue shopping</a></p>'
+ showProduct(i)
  }else if(page=='checkout'){
  showCheckout()
  }else if(page=='review'){
@@ -247,5 +247,6 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
 
