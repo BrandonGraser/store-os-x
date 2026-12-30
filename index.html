@@ -96,6 +96,8 @@ function update(){
  document.querySelector('#bag').textContent='Cart ('+count+')'
  toggle.textContent=lines.hidden?'View cart ('+count+')':'Hide cart'
  document.querySelector('#total').textContent='Subtotal $'+total
+ const amount=document.querySelector('#amount')
+ if(amount)amount.textContent='$'+total.toFixed(2)
  const review=location.hash=='#review'
  pay.disabled=!count||review
  pay.textContent=review?'Payment unavailable':location.hash=='#checkout'?'Review order':'Checkout'
@@ -120,6 +122,11 @@ content.onclick=e=>{
  b.timer=setTimeout(()=>b.textContent='Add',900)
 }
 toggle.onclick=document.querySelector('#bag').onclick=()=>{
+ if(content.contains(lines)){
+  document.querySelector('.order').scrollIntoView({block:'nearest'})
+  lines.scrollTop=0
+  return
+ }
  lines.hidden=!lines.hidden
  update()
 }
@@ -131,7 +138,7 @@ const fields=[
 ]
 let shipping
 function showCheckout(){
- content.innerHTML='<div class="checkout"><h2>Checkout</h2><small>Payment is currently unavailable. Your details stay on this page.</small><form></form></div>'
+ content.innerHTML='<div class="checkout"><h2>Checkout</h2><h3>Contact</h3><form></form></div>'
  const form=content.querySelector('form')
  fields.forEach(([label,key],i)=>{
   if(i===2)form.insertAdjacentHTML('beforeend','<h3 class="wide">Shipping address</h3>')
@@ -167,7 +174,9 @@ pay.onclick=()=>{
 function render(){
  const page=location.hash==='#home'?'shop':location.hash.slice(1)||'shop'
  if(page=='review'&&!shipping){location.replace('#checkout');return}
- lines.hidden=!['cart','review'].includes(page)
+ document.querySelector('footer').prepend(lines)
+ lines.hidden=page!='cart'
+ toggle.hidden=page=='checkout'||page=='review'
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
@@ -178,6 +187,32 @@ function render(){
  showReview()
  }else{
  content.innerHTML='<div class="grid">'+items.map(([name,price],i)=>'<div><a href="#item'+i+'">'+picture(i)+'<span class="caption">'+name+'<small>$'+price+'.00</small></span></a>'+controls(i)+'</div>').join('')+'</div>'
+ }
+ if(page=='checkout'||page=='review'){
+  const layout=document.createElement('div')
+  layout.className='purchase'
+  layout.append(content.firstElementChild)
+  layout.insertAdjacentHTML('beforeend',`
+   <div class="side">
+    <div class="order">
+     <h2>Order summary</h2>
+     <div class="cost"><span>Shipping &amp; tax</span><span>Pending</span></div>
+     <div class="cost"><strong>Subtotal</strong><strong id="amount" aria-live="polite"></strong></div>
+    </div>
+    <div class="payment">
+     <h2>Payment</h2>
+     <fieldset disabled>
+      <legend>Credit or debit card</legend>
+      <label class="wide">Card number<input placeholder="••••  ••••  ••••  ••••"></label>
+      <label>Expiration<input placeholder="MM / YY"></label>
+      <label>Security code<input placeholder="CVC"></label>
+     </fieldset>
+     <small>Card payments are unavailable. You can still review your order.</small>
+    </div>
+   </div>`)
+  content.append(layout)
+  layout.querySelector('.order h2').after(lines)
+  lines.hidden=false
  }
  content.scrollTop=0
  update()
@@ -224,6 +259,7 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
 
 
