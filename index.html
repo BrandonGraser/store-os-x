@@ -43,11 +43,24 @@ button:disabled{opacity:.6;cursor:default}
  section{width:85%}
  .grid{gap:17px 5px}
  .grid button,.grid select{padding:5px 7px}
- .summary{padding:8px 5px;font-size:12px}
+ .summary{padding:8px 5px;font-size:12px;flex-wrap:wrap}.summary #pay:disabled{max-width:105px}
  #pay{padding:7px 9px}
  .row .pic{display:none}
  footer{font-size:12px}
 }
+
+.checkout{max-width:540px;margin:auto;text-align:left;line-height:1.45}
+.checkout h2,.checkout h3{margin:8px 0}
+.checkout p{margin:8px 0 15px}
+.checkout form{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.checkout label{display:grid;gap:4px;min-width:0;font-weight:bold}
+.wide{grid-column:1/-1}
+.checkout input{width:100%;font:16px Arial;padding:8px;border:1px solid #888;border-radius:4px;box-shadow:inset 0 2px 3px #0001}
+.checkout input:focus{outline:2px solid #2373bd}
+.checkout address{white-space:pre-line;font-style:normal;overflow-wrap:anywhere;margin:12px 0}
+.checkout button{float:right}
+.checkout small{display:block;color:#444;margin:10px 0}
+#pay:disabled{background:#eee;color:#555;opacity:1}
 </style>
 <main>
 <section><header>Store — Mozilla Firefox</header>
@@ -82,10 +95,11 @@ function update(){
  if(!count)lines.innerHTML='<p>Your cart is empty.</p>'
  document.querySelector('#bag').textContent='Cart ('+count+')'
  toggle.textContent=lines.hidden?'View cart ('+count+')':'Hide cart'
- document.querySelector('#total').textContent='Total $'+total
- pay.disabled=!count
- pay.textContent=location.hash=='#checkout'?'Place demo order':'Checkout'
- if(!count&&location.hash=='#checkout')location.hash='shop'
+ document.querySelector('#total').textContent='Subtotal $'+total
+ const review=location.hash=='#review'
+ pay.disabled=!count||review
+ pay.textContent=review?'Payment unavailable':location.hash=='#checkout'?'Review order':'Checkout'
+ if(!count&&(review||location.hash=='#checkout'))location.hash='shop'
 }
 function change(key,n){
  cart[key]=(cart[key]||0)+n
@@ -109,23 +123,59 @@ toggle.onclick=document.querySelector('#bag').onclick=()=>{
  lines.hidden=!lines.hidden
  update()
 }
+
+const fields=[
+ ['Email','email'],['Full name','name'],['Country or region','country-name'],
+ ['Street address','address-line1'],['Apartment, suite, etc. (optional)','address-line2'],
+ ['City','address-level2'],['State / region (optional)','address-level1'],['Postal code','postal-code']
+]
+let shipping
+function showCheckout(){
+ content.innerHTML='<div class="checkout"><h2>Checkout</h2><small>Payment is currently unavailable. Your details stay on this page.</small><form></form></div>'
+ const form=content.querySelector('form')
+ fields.forEach(([label,key],i)=>{
+  if(i===2)form.insertAdjacentHTML('beforeend','<h3 class="wide">Shipping address</h3>')
+  const row=document.createElement('label')
+  if(i<5||i===7)row.className='wide'
+  row.textContent=label
+  const input=document.createElement('input')
+  input.name=key
+  input.autocomplete=key
+  input.type=i===0?'email':'text'
+  input.required=i!==4&&i!==6
+  if(input.required&&i)input.pattern='.*\\S.*'
+  input.value=shipping?.[key]||''
+  row.append(input)
+  form.append(row)
+ })
+ form.insertAdjacentHTML('beforeend','<div class="wide"><button class="blue">Review order</button><a class="btn" href="#shop">Keep shopping</a></div>')
+ form.onsubmit=e=>{
+  e.preventDefault()
+  shipping=Object.fromEntries(new FormData(form))
+  location.hash='review'
+ }
+}
+function showReview(){
+ content.innerHTML='<div class="checkout"><h2>Review order</h2><a class="btn" style="float:right" href="#checkout">Edit details</a><h3>Contact</h3><p></p><h3>Ship to</h3><address></address><h3>Payment</h3><p>Payments are currently unavailable. Your cart is saved. No order has been placed.</p><small>Subtotal excludes shipping and tax.</small><a class="btn" href="#shop">Continue shopping</a></div>'
+ content.querySelector('p').textContent=shipping.email
+ content.querySelector('address').textContent=['name','address-line1','address-line2','address-level2','address-level1','postal-code','country-name'].map(k=>shipping[k]).filter(Boolean).join('\n')
+}
 pay.onclick=()=>{
- if(location.hash!='#checkout'){location.hash='checkout';return}
- cart={}
- localStorage.placeholderCart='{}'
- location.hash='complete'
+ if(location.hash=='#checkout')content.querySelector('form').requestSubmit()
+ else location.hash='checkout'
 }
 function render(){
  const page=location.hash==='#home'?'shop':location.hash.slice(1)||'shop'
- lines.hidden=!['cart','checkout'].includes(page)
+ if(page=='review'&&!shipping){location.replace('#checkout');return}
+ lines.hidden=!['cart','review'].includes(page)
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
  content.innerHTML=picture(i,'detail')+'<h2>'+name+' · $'+price+'</h2><div>'+controls(i)+'</div><p><a class="btn" href="#shop">← Continue shopping</a></p>'
  }else if(page=='checkout'){
- content.innerHTML='<h2>Review your order</h2><p>Demo checkout only. No payment or shipment will be made.</p><a class="btn" href="#shop">Continue shopping</a>'
- }else if(page=='complete'){
- content.innerHTML='<h2>Demo order complete</h2><a class="btn" href="#shop">Back to store</a>'
+ showCheckout()
+ }else if(page=='review'){
+ showReview()
  }else{
  content.innerHTML='<div class="grid">'+items.map(([name,price],i)=>'<div><a href="#item'+i+'">'+picture(i)+name+' · $'+price+'</a>'+controls(i)+'</div>').join('')+'</div>'
  }
@@ -149,5 +199,6 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
 
