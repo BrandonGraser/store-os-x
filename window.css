@@ -141,3 +141,100 @@ article{background:#e6e7e9}
 #goPay{font-size:16px;font-weight:bold;height:42px}
 .order .remove{display:none}
 .order .qty button{padding:0;width:28px;height:28px}
+
+/* Fit smaller displays without scaling text or touch controls. */
+@media(max-width:1279px),(max-height:819px){
+ section{inset:0;width:min(100%,1280px);height:min(100%,820px);margin:auto}
+ header{cursor:default;touch-action:auto}
+ article{padding:16px;min-height:0;scrollbar-gutter:auto}
+ .side{position:static}
+ .shelf .caption{padding-left:10px}
+ .grid button{right:9px}
+}
+@media(max-width:960px){
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heroText{margin:38px 25px}
+ .heroText h1{font-size:62px}
+ .heroArt{left:50%}
+ .info{padding:20px}
+ .purchase{gap:12px}
+ .payment,.order,.purchase .checkout{padding:14px}
+}
+@media(max-width:780px){
+ section{border:0;border-radius:0;height:100%}
+ .grid,.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .grid .pic{height:clamp(110px,35vw,205px)}
+ .productPanel,.purchase{grid-template-columns:100%}
+ .product .detail{height:clamp(160px,31dvh,280px);border:0;border-bottom:1px solid #ccd1d6}
+ .product .pic img{padding:20px}
+ .side{display:contents}
+ .order{grid-row:1}
+ .order #lines{max-height:190px}
+ .order .row{display:grid;grid-template-columns:54px 1fr auto;column-gap:12px}
+ .order .row .pic{grid-row:1/3;width:54px}
+ .order .row strong{grid-area:1/3}
+ .order .qty{grid-column:2/4}
+ .qty button,.order .qty button{width:40px;height:40px}
+ #dismiss{width:40px;height:40px}
+ .drawerFoot{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .remove,#keep{min-height:38px}
+ .summary{padding:8px 12px max(8px,env(safe-area-inset-bottom));gap:10px}
+ aside{padding:7px 10px;gap:7px}
+ aside a,#bag,#toggle,#pay{min-height:40px;padding:10px 14px}
+ .heroText{width:auto;margin:34px 22px}
+ .hero{height:256px}
+ .heroText h1{font-size:54px;letter-spacing:-3px}
+}
+@media(max-width:610px){
+ header{padding:6px}
+ aside span{display:none}
+ aside a,#bag{flex:1;text-align:center;white-space:nowrap;padding-inline:6px}
+ article{padding:12px}
+ .hero{height:auto}
+ .heroText{margin:0;padding:22px 16px 16px;pointer-events:none}
+ .heroText .buy{width:100%;gap:10px;pointer-events:auto}
+ .heroText .buy>*{flex:1;text-align:center;font-size:14px;padding:0 4px;height:44px;line-height:42px}
+ .heroText h1{font-size:clamp(34px,11vw,54px);letter-spacing:-2px;margin-top:10px}
+ .heroText b{font-size:11px}
+ .heroText p{font-size:16px;margin:9px 0 22px}
+ .heroArt{inset:4px 3px 65px 59%}
+ .heroArt .pic img{padding:4px}
+ .shelfTitle{height:60px}
+ .shelfTitle h2{font-size:clamp(19px,5.8vw,26px);letter-spacing:-.7px}
+ .shelfTitle .btn{padding:9px 10px;font-size:13px}
+ .grid button{position:static;width:calc(100% - 20px);margin:0 10px 10px;min-height:40px}
+ .grid .caption{padding:9px 10px;font-size:15px}
+ .grid .pic img{padding:12px}
+ .summary{gap:6px;padding-inline:8px}
+ #total{font-size:13px;text-align:center}
+ #toggle,#pay{padding:8px 10px;font-size:13px;min-height:44px}
+ #backShop{white-space:nowrap}
+ .info{padding:16px}
+ .info h2{font-size:27px}
+ .info dl{grid-template-columns:100px 1fr}
+ .step button{width:40px;height:44px}.buy{gap:10px}
+ .buy .blue{padding-inline:6px;font-size:14px;height:44px}
+ .checkout form{grid-template-columns:100%;gap:12px}
+ .payment fieldset{padding:10px}
+ #drawer{top:0!important;height:100dvh!important;width:100%;border:0}
+ #drawer #lines{padding:0 14px}
+ #drawer .row{grid-template-columns:58px 1fr auto;gap:6px 10px}
+ #drawer .row .pic{width:58px}
+ .drawerHead{padding:10px 14px}
+}
+@media(max-width:365px){
+ #total{max-width:76px}
+ #pay,#toggle{padding-inline:7px}
+ .heroText{padding-inline:10px}
+ #drawer .row{grid-template-columns:46px 1fr auto;column-gap:7px}
+ #drawer .row .pic{width:46px}
+}
+@media(max-height:510px){
+ header{display:none}
+ aside,.summary{padding-block:4px}
+ #drawer{top:0!important;height:100dvh!important}
+ .drawerHead,.drawerFoot{padding:6px 12px;gap:4px}
+ .drawerFoot{grid-template-columns:1fr 1fr}
+ .drawerFoot div{grid-column:1/-1}
+}
+

@@ -275,7 +275,7 @@ function render(){
 }
 const bar=document.querySelector('header')
 bar.onpointerdown=e=>{
- if(e.target!==bar||innerWidth<win.offsetWidth||innerHeight<win.offsetHeight)return
+ if(innerWidth<1280||innerHeight<820||e.target!==bar||innerWidth<win.offsetWidth||innerHeight<win.offsetHeight)return
  bar.setPointerCapture(e.pointerId)
  const x=e.clientX-win.offsetLeft,y=e.clientY-win.offsetTop
  bar.onpointermove=m=>{
@@ -300,3 +300,4 @@ onhashchange=()=>{
 onkeydown=e=>{if(e.key=='Escape'&&!drawer.open){location.hash='shop';update()}}
 render()
 </script></html>
+
