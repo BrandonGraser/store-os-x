@@ -4,20 +4,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px "Lucida Grande",Arial,sans-serif;background:#bbb}
 main{position:fixed;inset:0;background:url(creek.png) center/cover}
-main:after,main:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:url(imacborder.png) center/101% 100%}
-main:before{background:repeating-linear-gradient(#0002 0 1px,transparent 1px 3px);z-index:4;box-shadow:inset 0 0 120px #0009}
-nav{position:absolute;left:14%;top:24%;display:grid;gap:6vh}
+main:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0002 0 1px,transparent 1px 3px);z-index:4}
 a{color:inherit;text-decoration:none;cursor:pointer}
-nav a{font:bold 16px Arial;color:white;text-shadow:0 2px 3px black,0 0 5px black;text-align:center;padding:6px}
-nav img{display:block;width:clamp(54px,8vw,100px);height:clamp(54px,8vw,100px);object-fit:contain;margin:auto auto 5px;filter:drop-shadow(1px 3px 3px #0006)}
-nav a:hover{background:#145ebb99;border-radius:5px}
 section{position:absolute;inset:13% 0;margin:auto;width:min(74%,880px);background:white;border:1px solid #444;border-radius:11px;overflow:hidden;box-shadow:0 15px 32px #0009;display:flex;flex-direction:column}
-section[hidden],[hidden]{display:none}
+[hidden]{display:none}
 header,footer{background:repeating-linear-gradient(#fff 0 2px,#e7e7e7 2px 4px);text-align:center}
 header{padding:7px;position:relative;cursor:move;touch-action:none}
-header a{position:absolute;left:11px;display:flex;gap:6px}
-i{width:15px;height:15px;border-radius:50%;background:radial-gradient(at 50% 20%,white,#ff493c 40%,#ac1515);border:1px solid #0004}
-i+i{filter:hue-rotate(45deg)}i:last-child{filter:hue-rotate(110deg)}
 aside{display:flex;align-items:center;gap:9px;background:linear-gradient(#ededed,#aaa);padding:8px;border-block:1px solid gray}
 aside span{flex:1;background:white;border:1px inset #bbb;padding:4px 8px;border-radius:4px;overflow:hidden;white-space:nowrap}
 button,aside a,select,.btn{font:inherit;color:black;cursor:pointer;background:linear-gradient(#fff,#ddd 52%,#fff);border:1px solid #888;border-radius:18px;padding:4px 12px;display:inline-block}
@@ -32,7 +24,7 @@ footer{border-top:1px solid #aaa;padding:4px;font-size:12px}
 .row .pic{width:16%;margin:0}.row span{flex:1}
 
 
-@media(max-width:650px){main{background-position:68% center}nav{left:8%;top:46%}section{width:85%}.grid{grid-template-columns:1fr 1fr;gap:16px 6px}body{font-size:13px}aside{gap:4px}aside a,button{padding:5px 8px}header{text-align:right;padding-right:20px}.row{gap:3px}}
+@media(max-width:650px){main{background-position:68% center}.grid{grid-template-columns:1fr 1fr;gap:16px 6px}body{font-size:13px}aside{gap:4px}aside a,button{padding:5px 8px}.row{gap:3px}}
 
 section{width:min(79%,995px);inset:11% 0}
 article{padding:14px 3%}
@@ -58,8 +50,7 @@ button:disabled{opacity:.6;cursor:default}
 }
 </style>
 <main>
-<nav><a href="#shop"><img src="firefox_png.webp" alt="">store</a></nav>
-<section hidden><header><a href="#home" aria-label="Close"><i></i><i></i><i></i></a>Store — Mozilla Firefox</header>
+<section><header>Store — Mozilla Firefox</header>
 <aside><a href="#shop">Store</a><span></span><button id="bag"></button></aside>
 <article></article><footer><div id="lines" hidden></div><div class="summary"><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
@@ -125,8 +116,7 @@ pay.onclick=()=>{
  location.hash='complete'
 }
 function render(){
- const page=location.hash.slice(1)||'shop'
- win.hidden=page=='home'
+ const page=location.hash==='#home'?'shop':location.hash.slice(1)||'shop'
  lines.hidden=!['cart','checkout'].includes(page)
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
  if(/^item[0-5]$/.test(page)){
@@ -159,3 +149,4 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
