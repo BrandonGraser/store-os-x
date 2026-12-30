@@ -44,7 +44,7 @@ function showHome(){
     <p>$${price.toFixed(2)}</p>
     <div class="buy"><button data-add="0" class="blue">Add to cart</button><a class="btn" href="#item0">View details →</a></div>
    </div>
-   <a class="heroArt" href="#item0" aria-label="View ${name}"></a>
+   <a class="heroArt" href="#item0" aria-label="View ${name}">${picture(0)}</a>
   </div>
   <div class="shelfTitle"><h2>Shop the collection</h2><a class="btn" href="#shop">Shop all 9 →</a></div>
   <div class="grid shelf">${featured.map(i=>`
