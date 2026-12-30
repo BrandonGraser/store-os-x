@@ -43,33 +43,24 @@ function showProduct(i){
  plus.onclick=()=>adjust(1)
 }
 
-const featured=[0,1,2]
-let slide=0
+const featured=[1,2,3,4]
 function showHome(){
- const i=featured[slide]
- const [name,price]=items[i]
- const [type,description]=productDetails[i]
+ const [name,price]=items[0]
  content.innerHTML=`
- <div class="feature">
-  <a href="#item${i}" aria-label="View ${name}">${picture(i,'detail')}</a>
-  <div class="featureCopy">
-   <div class="kind">Featured product</div>
-   <div aria-live="polite">
-    <h1><a href="#item${i}">${name}</a></h1>
-    <div class="price">$${price.toFixed(2)} <small>USD</small></div>
-    <p>${type} · ${description}</p>
+ <div class="retail">
+  <div class="hero">
+   <div class="heroText">
+    <b>Featured print</b>
+    <h1>Creekside</h1>
+    <p>${name} &nbsp;·&nbsp; 8 × 10 in &nbsp;·&nbsp; $${price.toFixed(2)}</p>
+    <div class="buy"><button data-add="0" class="blue">Add to cart</button><a class="btn" href="#item0">View print →</a></div>
    </div>
-   <a class="more" href="#item${i}">View product details →</a>
-   <div class="buy"><button class="blue" data-add="${i}">Add to cart</button><a class="btn" href="#shop">Shop All Products →</a></div>
-   <div class="slides"><button aria-label="Previous featured product">←</button>
-   <span>${slide+1} / ${featured.length}</span><button aria-label="Next featured product">→</button></div>
+   <a class="heroArt" href="#item0" aria-label="View Creekside print"></a>
+  </div>
+  <div class="shelfTitle"><h2>Shop the collection</h2><a class="btn" href="#shop">Shop all 9 →</a></div>
+  <div class="grid shelf">${featured.map(i=>`
+   <div><a href="#item${i}"><div class="pic mock mock${i}"><div></div></div>
+   <span class="caption">${productDetails[i][0]}<small>${items[i][0]} · $${items[i][1]}</small></span></a>${controls(i)}</div>`).join('')}
   </div>
  </div>`
- content.querySelectorAll('.slides button').forEach((button,n)=>{
-  button.onclick=()=>{
-   slide=(slide+(n?1:-1)+featured.length)%featured.length
-   showHome()
-   content.querySelectorAll('.slides button')[n].focus({preventScroll:true})
-  }
- })
 }

@@ -85,16 +85,31 @@ article{padding:26px;background:#edf0f4;box-shadow:inset 0 3px 6px #0002;scrollb
 .info dd{margin:0}
 
 aside a[aria-current]{background:linear-gradient(#b9dcff,#eff9ff);border-color:#5884af;box-shadow:inset 0 2px 4px #335a8040}
-.feature{height:100%;display:grid;grid-template-columns:55% 45%;text-align:left;background:white;overflow:hidden;border:1px solid #b7c1cc;border-radius:12px;box-shadow:0 3px 8px #1e354421}
-.feature .detail{height:100%;width:100%;max-width:none;aspect-ratio:auto;border:none;border-right:1px solid #cad2db}
-.feature .detail svg{width:49%;max-width:none}
-.feature a:hover svg{transform:rotate(-3deg) scale(1.05)}
-.featureCopy{align-self:center;padding:46px;color:#17202b}
-.featureCopy .kind{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold;color:#275f98}
-.featureCopy h1{margin:14px 0 8px;font-size:46px;letter-spacing:-1.8px}
-.featureCopy p{font-size:17px;line-height:1.55;color:#394652;margin:22px 0 12px}
-.more{color:#185ca0;text-decoration:underline;text-underline-offset:3px}
-.featureCopy .buy{margin:32px 0;align-items:center;gap:12px}
-.featureCopy .btn{padding:11px 20px;border-radius:24px}
-.slides{display:flex;align-items:center;gap:16px;border-top:1px solid #d5dce3;padding-top:22px;color:#526175}
-.slides button{font-size:18px;padding:4px 12px}
+.retail{text-align:left;color:#132a44}
+.hero{height:288px;position:relative;overflow:hidden;border-radius:12px;background:#cce6fb;box-shadow:0 2px 5px #132c5038;border:1px solid #869aae}
+.heroArt{position:absolute;inset:0;background:linear-gradient(90deg,#edf7ff 0%,#d7edff 27%,#cbe7ffad 39%,transparent 56%),url(creek.png) right 41% / 78% auto no-repeat}
+.heroText{position:relative;z-index:1;margin:40px 48px;width:365px}
+.heroText b{font-size:12px;color:#265e91;text-transform:uppercase;letter-spacing:2px}
+.heroText h1{font-size:60px;letter-spacing:-3px;margin:9px 0 4px;line-height:1.1;text-shadow:0 1px white}
+.heroText p{margin:8px 0 26px;font-size:17px}
+.heroText .buy{width:310px;gap:12px;align-items:center}
+.heroText .btn{padding:10px 20px;border-radius:24px}
+.shelfTitle{height:68px;display:flex;justify-content:space-between;align-items:center}
+.shelfTitle h2{font-size:22px;letter-spacing:-.6px}
+.shelf{grid-template-columns:repeat(4,1fr);gap:18px}
+.shelf .mock{height:176px;background:radial-gradient(ellipse at 50% 15%,white,#d5dfe9)}
+.mock>div,.mock2>div:before,.mock2>div:after{background:white url(creek.png) center/cover;border:5px solid white;box-shadow:0 5px 10px #1d314850,0 0 1px #182e44}
+.mock>div{transition:transform .2s}
+.shelf a:hover .mock>div{transform:scale(1.06)}
+.mock1>div{width:98px;height:136px;rotate:-10deg;background-position:74% center;border:0;box-shadow:inset 5px 0 5px #0007,2px 2px white,4px 5px 8px #122b4680}
+.mock1>div:before{content:"ILLUMITATI";display:block;color:white;text-shadow:0 1px 4px black;font:bold 15px Arial;letter-spacing:-1px;padding:6px}
+.mock2>div{width:130px;height:86px;position:relative;rotate:10deg;isolation:isolate;background-position:right}
+.mock2>div:before,.mock2>div:after{content:"";position:absolute;inset:-5px;z-index:-1;rotate:-26deg;translate:-14px -6px;background-position:left}
+.mock2>div:after{rotate:-5deg;translate:9px 5px;background-position:right}
+.mock3>div{width:102px;height:136px;rotate:10deg;background:white url(favicon.png) center/31px 31px repeat;border-width:5px}
+.mock4>div{width:104px;height:137px;rotate:-6deg;background-position:81% center;filter:grayscale(1);border-width:8px}
+.mock0>div{width:68%;aspect-ratio:5/4;background-position:80% center}
+.product .mock:not(.mock0)>div{scale:2.35}
+.row .mock>div{width:75%;height:70%;border:2px solid white}
+.row .mock>div:before,.row .mock>div:after{display:none}
+.row .mock3>div{background-size:14px}
