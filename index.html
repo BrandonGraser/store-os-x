@@ -249,14 +249,17 @@ bar.onpointerdown=e=>{
  bar.onlostpointercapture=()=>bar.onpointermove=null
 }
 onresize=()=>win.removeAttribute('style')
-onhashchange=render
+let transition
+onhashchange=()=>{
+ transition?.cancel()
+ render()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  transition=content.firstElementChild?.animate([
+   {opacity:0.8,transform:'translateY(3px)'},
+   {opacity:1,transform:'translateY(0)'}
+  ],{duration:120,easing:'ease-out'})
+ }
+}
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
-
-
-
-
-
-
-
