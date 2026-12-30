@@ -14,10 +14,10 @@ aside{display:flex;align-items:center;gap:9px;background:linear-gradient(#ededed
 aside span{flex:1;background:white;border:1px inset #bbb;padding:4px 8px;border-radius:4px;overflow:hidden;white-space:nowrap}
 button,aside a,select,.btn{font:inherit;color:black;cursor:pointer;background:linear-gradient(#fff,#ddd 52%,#fff);border:1px solid #888;border-radius:18px;padding:4px 12px;display:inline-block}
 button:hover,aside a:hover,.btn:hover,.blue{background:linear-gradient(white,#64aafa 55%,#bfefff)}
-article{overflow:auto;padding:3%;flex:1;text-align:center}
+article{overflow-y:auto;scrollbar-gutter:stable;padding:3%;flex:1;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .grid a:hover{text-decoration:underline;color:#1647ac}
-.pic{background:url(products.png);background-size:300% 200%;aspect-ratio:1;width:90%;max-width:26vh;margin:0 auto 8px}
+.pic{background:#eee;color:#909090;display:grid;place-items:center;border:1px solid #ccc;aspect-ratio:1;width:90%;max-width:26vh;margin:0 auto 8px}
 .detail{max-width:34vh}
 footer{border-top:1px solid #aaa;padding:4px;font-size:12px}
 .row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ccc;padding:10px 0}
@@ -55,15 +55,15 @@ button:disabled{opacity:.6;cursor:default}
 <article></article><footer><div id="lines" hidden></div><div class="summary"><button id="toggle"></button><strong id="total" aria-live="polite"></strong><button id="pay" class="blue">Checkout</button></div></footer></section>
 </main>
 <script>
-const items=[['Star Tee',42],['Studio 2003',95],['Racing Bag',68],['Wrap Shades',36],['Cross Denim',84],['Star Chain',48]]
+const items=Array.from({length:9},(_,i)=>['Product '+String(i+1).padStart(2,'0'),25])
 const win=document.querySelector('section'),content=document.querySelector('article')
-let cart=JSON.parse(localStorage.storeCart||'{}')
+let cart=JSON.parse(localStorage.placeholderCart||'{}')
 function picture(i,cls=''){
- return '<div class="pic '+cls+'" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></div>'
+ return '<div class="pic '+cls+'" aria-hidden="true"><svg width="24%" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="44" height="36" rx="3"/><circle cx="15" cy="13" r="4"/><path d="M2 32l12-10 7 6 10-14 15 17"/></svg></div>'
 }
 
 const lines=document.querySelector('#lines'),pay=document.querySelector('#pay'),toggle=document.querySelector('#toggle')
-const sizes=i=>i===0?['S','M','L','XL']:i===4?['28','30','32','34']:['One size']
+const sizes=()=>['One size']
 function controls(i){
  const options=sizes(i)
  return (options.length>1?'<select aria-label="Size for '+items[i][0]+'">'+options.map(s=>'<option>'+s+'</option>').join('')+'</select> ':'')+'<button class="blue" data-add="'+i+'">Add</button>'
@@ -90,7 +90,7 @@ function update(){
 function change(key,n){
  cart[key]=(cart[key]||0)+n
  if(!cart[key])delete cart[key]
- localStorage.storeCart=JSON.stringify(cart)
+ localStorage.placeholderCart=JSON.stringify(cart)
  update()
 }
 lines.onclick=e=>{
@@ -112,14 +112,14 @@ toggle.onclick=document.querySelector('#bag').onclick=()=>{
 pay.onclick=()=>{
  if(location.hash!='#checkout'){location.hash='checkout';return}
  cart={}
- localStorage.storeCart='{}'
+ localStorage.placeholderCart='{}'
  location.hash='complete'
 }
 function render(){
  const page=location.hash==='#home'?'shop':location.hash.slice(1)||'shop'
  lines.hidden=!['cart','checkout'].includes(page)
  document.querySelector('aside span').textContent='https://store.local/'+(page=='cart'?'shop':page)
- if(/^item[0-5]$/.test(page)){
+ if(/^item[0-8]$/.test(page)){
  const i=Number(page[4]),[name,price]=items[i]
  content.innerHTML=picture(i,'detail')+'<h2>'+name+' · $'+price+'</h2><div>'+controls(i)+'</div><p><a class="btn" href="#shop">← Continue shopping</a></p>'
  }else if(page=='checkout'){
@@ -149,4 +149,5 @@ onhashchange=render
 onkeydown=e=>{if(e.key=='Escape'){lines.hidden=true;location.hash='shop';update()}}
 render()
 </script></html>
+
 
